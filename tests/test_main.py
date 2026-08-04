@@ -54,8 +54,7 @@ class TestLogin:
         wait(driver).until(EC.visibility_of_element_located(PASSWORD_INPUT)).send_keys(user_data["password"])
         wait(driver).until(EC.element_to_be_clickable(LOGIN_BUTTON)).click()
 
-        wait(driver).until(EC.url_to_be(BASE_URL))
-        assert driver.current_url == BASE_URL
+        assert wait(driver).until(EC.url_to_be(BASE_URL))
 
     def test_login_personal_account(self,driver):
         user_data = get_user_data()
@@ -74,7 +73,7 @@ class TestLogin:
         wait(driver).until(EC.visibility_of_element_located(PASSWORD_INPUT)).send_keys(user_data["password"])
         wait(driver).until(EC.element_to_be_clickable(LOGIN_BUTTON)).click()
 
-        wait(driver).until(EC.url_to_be(BASE_URL))
+        assert wait(driver).until(EC.url_to_be(BASE_URL))
 
     def test_login_from_register_form(self,driver):
         driver.get(BASE_URL)
@@ -137,7 +136,7 @@ class TestPersonalAccount:
         wait(driver).until(EC.url_contains("/account"))
 
         wait(driver).until(EC.element_to_be_clickable(CONSTRUCTOR_BUTTON)).click()
-        wait(driver).until(EC.url_to_be(BASE_URL))
+        assert wait(driver).until(EC.url_to_be(BASE_URL))
 
     def test_go_to_constructor_by_logo(self,driver):
         user_data = get_user_data()
@@ -159,7 +158,7 @@ class TestPersonalAccount:
         wait(driver).until(EC.url_contains("/account"))
 
         wait(driver).until(EC.element_to_be_clickable(LOGO)).click()
-        wait(driver).until(EC.url_to_be(BASE_URL))
+        assert wait(driver).until(EC.url_to_be(BASE_URL))
 
     def test_logout(self,driver):
         user_data = get_user_data()
@@ -185,17 +184,20 @@ class TestPersonalAccount:
         assert wait(driver).until(EC.url_contains("/login"))
 
 class TestComponents:
-    def test_constructor_tabs(self,driver):
+    def test_bread(self,driver):
         driver.get(BASE_URL)
-
-        bread = driver.find_element(*BREAD)
+        sauces = wait(driver).until(EC.element_to_be_clickable(SAUCES))
+        driver.execute_script("arguments[0].click();", sauces)
+        bread = wait(driver).until(EC.element_to_be_clickable(BREAD))
         driver.execute_script("arguments[0].click();", bread)
         assert "current" in bread.get_attribute("class")
-
-        sauces = driver.find_element(*SAUCES)
+    def test_sauces(self,driver):
+        driver.get(BASE_URL)
+        sauces = wait(driver).until(EC.element_to_be_clickable(SAUCES))
         driver.execute_script("arguments[0].click();", sauces)
         assert "current" in sauces.get_attribute("class")
-
-        topings = driver.find_element(*TOPINGS)
+    def test_toppings(self,driver):
+        driver.get(BASE_URL)
+        topings = wait(driver).until(EC.element_to_be_clickable(TOPINGS))
         driver.execute_script("arguments[0].click();", topings)
         assert "current" in topings.get_attribute("class")
