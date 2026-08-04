@@ -153,6 +153,7 @@ class TestPersonalAccount:
 
         wait(driver).until(EC.visibility_of_element_located(EMAIL_INPUT)).send_keys(user_data["email"])
         wait(driver).until(EC.visibility_of_element_located(PASSWORD_INPUT)).send_keys(user_data["password"])
+        wait(driver).until(EC.element_to_be_clickable(LOGIN_BUTTON)).click()
         wait(driver).until(EC.url_to_be(BASE_URL))
         wait(driver).until(EC.element_to_be_clickable(PERSONAL_ACCOUNT_BUTTON)).click()
         wait(driver).until(EC.url_contains("/account"))
