@@ -1,207 +1,200 @@
-from selenium.webdriver.common.by import By
-from selenium.webdriver.support.ui import WebDriverWait
+from helpers import wait, get_user_data
 from selenium.webdriver.support import expected_conditions as EC
+from urls import BASE_URL
+from locators import *
 
-def wait(driver, timeout=10):
-    return WebDriverWait(driver, timeout)
+class TestRegistration:
 
-# ====================== 1. УСПЕШНАЯ РЕГИСТРАЦИЯ ======================
-def test_successful_registration(driver, user_data):
-    driver.get("https://stellarburgers.education-services.ru/")
+    def test_successful_registration(self,driver):
+        driver.get(BASE_URL)
+        user_data = get_user_data()
 
-    wait(driver).until(EC.element_to_be_clickable((By.CSS_SELECTOR, "#root > div > header > nav > a > p"))).click()
-    wait(driver).until(EC.element_to_be_clickable((By.XPATH, "//a[text()='Зарегистрироваться']"))).click()
+        wait(driver).until(EC.element_to_be_clickable(PERSONAL_ACCOUNT_BUTTON)).click()
+        wait(driver).until(EC.element_to_be_clickable(REGISTER_LINK)).click()
 
-    wait(driver).until(EC.visibility_of_element_located((By.CSS_SELECTOR, "input[name='name']"))).send_keys(user_data["name"])
-    driver.find_element(By.XPATH, "//*[@id='root']/div/main/div/form/fieldset[2]/div/div/input").send_keys(user_data["email"])
-    driver.find_element(By.CSS_SELECTOR, "input[name='Пароль']").send_keys(user_data["password"])
-    driver.find_element(By.CSS_SELECTOR, "#root > div > main > div > form > button").click()
+        wait(driver).until(EC.visibility_of_element_located(NAME_INPUT)).send_keys(user_data["name"])
+        wait(driver).until(EC.visibility_of_element_located(EMAIL_INPUT)).send_keys(user_data["email"])
+        wait(driver).until(EC.visibility_of_element_located(PASSWORD_INPUT)).send_keys(user_data["password"])
+        wait(driver).until(EC.element_to_be_clickable(PERSONAL_ACCOUNT_BUTTON)).click()
 
-    wait(driver).until(EC.url_contains("/login"))
-    assert "/login" in driver.current_url
+        assert wait(driver).until(EC.url_contains("/login"))
 
-# ====================== 2. ОШИБКА НЕКОРРЕКТНОГО ПАРОЛЯ ===================
-def test_registration_wrong_password(driver, user_data):
-    driver.get("https://stellarburgers.education-services.ru/")
+    def test_registration_wrong_password(self,driver):
+        user_data = get_user_data()
+        driver.get(BASE_URL)
 
-    wait(driver).until(EC.element_to_be_clickable((By.CSS_SELECTOR, "#root > div > header > nav > a > p"))).click()
-    wait(driver).until(EC.element_to_be_clickable((By.XPATH, "//a[text()='Зарегистрироваться']"))).click()
+        wait(driver).until(EC.element_to_be_clickable(PERSONAL_ACCOUNT_BUTTON)).click()
+        wait(driver).until(EC.element_to_be_clickable(REGISTER_LINK)).click()
 
-    wait(driver).until(EC.visibility_of_element_located((By.CSS_SELECTOR, "input[name='name']"))).send_keys(user_data["name"])
-    driver.find_element(By.XPATH, "//*[@id='root']/div/main/div/form/fieldset[2]/div/div/input").send_keys(user_data["email"])
-    driver.find_element(By.CSS_SELECTOR, "input[name='Пароль']").send_keys("123")  # короткий пароль
-    driver.find_element(By.CSS_SELECTOR, "#root > div > main > div > form > button").click()
+        wait(driver).until(EC.visibility_of_element_located(NAME_INPUT)).send_keys(user_data["name"])
+        wait(driver).until(EC.visibility_of_element_located(EMAIL_INPUT)).send_keys(user_data["email"])
+        wait(driver).until(EC.visibility_of_element_located(PASSWORD_INPUT)).send_keys("123")  # короткий пароль
+        wait(driver).until(EC.element_to_be_clickable(REGISTER_BUTTON)).click()
 
-    error = wait(driver).until(EC.visibility_of_element_located((By.XPATH, '//p[text()="Некорректный пароль"]')))
-    assert error.is_displayed()
+        error = wait(driver).until(EC.visibility_of_element_located(ERROR_WRONG_PASSWORD))
+        assert error.is_displayed()
 
-# ====================== 3. ВХОД ЧЕРЕЗ «ВОЙТИ В АККАУНТ» ======================
-def test_login_main_button(driver, user_data):
-    # Регистрация
-    driver.get("https://stellarburgers.education-services.ru/")
-    wait(driver).until(EC.element_to_be_clickable((By.CSS_SELECTOR, "#root > div > header > nav > a > p"))).click()
-    wait(driver).until(EC.element_to_be_clickable((By.XPATH, "//a[text()='Зарегистрироваться']"))).click()
-    wait(driver).until(EC.visibility_of_element_located((By.CSS_SELECTOR, "input[name='name']"))).send_keys(user_data["name"])
-    driver.find_element(By.XPATH, "//*[@id='root']/div/main/div/form/fieldset[2]/div/div/input").send_keys(user_data["email"])
-    driver.find_element(By.CSS_SELECTOR, "input[name='Пароль']").send_keys(user_data["password"])
-    driver.find_element(By.CSS_SELECTOR, "#root > div > main > div > form > button").click()
-    wait(driver).until(EC.url_contains("/login"))
+class TestLogin:
 
-    # Вход через главную
-    driver.get("https://stellarburgers.education-services.ru/")
-    wait(driver).until(EC.element_to_be_clickable((By.XPATH, "//button[text() = 'Войти в аккаунт']"))).click()
-    wait(driver).until(EC.visibility_of_element_located((By.CSS_SELECTOR, "input[name='name']"))).send_keys(user_data["email"])
-    driver.find_element(By.CSS_SELECTOR, "input[name='Пароль']").send_keys(user_data["password"])
-    wait(driver).until(EC.element_to_be_clickable((By.XPATH, "//button[text()='Войти']"))).click()
+    def test_login_main_button(self,driver):
+        user_data = get_user_data()
+        driver.get(BASE_URL)
 
-    wait(driver).until(EC.url_to_be("https://stellarburgers.education-services.ru/"))
-    assert driver.current_url == "https://stellarburgers.education-services.ru/"
+        wait(driver).until(EC.element_to_be_clickable(PERSONAL_ACCOUNT_BUTTON)).click()
+        wait(driver).until(EC.element_to_be_clickable(REGISTER_LINK)).click()
+        wait(driver).until(EC.visibility_of_element_located(NAME_INPUT)).send_keys(user_data["name"])
+        wait(driver).until(EC.visibility_of_element_located(EMAIL_INPUT)).send_keys(user_data["email"])
+        wait(driver).until(EC.visibility_of_element_located(PASSWORD_INPUT)).send_keys(user_data["password"])
+        wait(driver).until(EC.element_to_be_clickable(REGISTER_BUTTON)).click()
+        wait(driver).until(EC.url_contains("/login"))
 
-# ====================== 4. ВХОД ЧЕРЕЗ «ЛИЧНЫЙ КАБИНЕТ» ======================
-def test_login_personal_account(driver, user_data):
-    # Регистрация
-    driver.get("https://stellarburgers.education-services.ru/")
-    wait(driver).until(EC.element_to_be_clickable((By.CSS_SELECTOR, "#root > div > header > nav > a > p"))).click()
-    wait(driver).until(EC.element_to_be_clickable((By.XPATH, "//a[text()='Зарегистрироваться']"))).click()
-    wait(driver).until(EC.visibility_of_element_located((By.CSS_SELECTOR, "input[name='name']"))).send_keys(user_data["name"])
-    driver.find_element(By.XPATH, "//*[@id='root']/div/main/div/form/fieldset[2]/div/div/input").send_keys(user_data["email"])
-    driver.find_element(By.CSS_SELECTOR, "input[name='Пароль']").send_keys(user_data["password"])
-    driver.find_element(By.CSS_SELECTOR, "#root > div > main > div > form > button").click()
-    wait(driver).until(EC.url_contains("/login"))
+        driver.get(BASE_URL)
+        wait(driver).until(EC.element_to_be_clickable(LOGIN_ACCOUNT_BUTTON)).click()
+        wait(driver).until(EC.visibility_of_element_located(EMAIL_INPUT)).send_keys(user_data["email"])
+        wait(driver).until(EC.visibility_of_element_located(PASSWORD_INPUT)).send_keys(user_data["password"])
+        wait(driver).until(EC.element_to_be_clickable(LOGIN_BUTTON)).click()
 
-    # Вход через Личный кабинет
-    driver.get("https://stellarburgers.education-services.ru/")
-    wait(driver).until(EC.element_to_be_clickable((By.CSS_SELECTOR, "#root > div > header > nav > a > p"))).click()
-    wait(driver).until(EC.visibility_of_element_located((By.CSS_SELECTOR, "input[name='name']"))).send_keys(user_data["email"])
-    driver.find_element(By.CSS_SELECTOR, "input[name='Пароль']").send_keys(user_data["password"])
-    wait(driver).until(EC.element_to_be_clickable((By.XPATH, "//button[text()='Войти']"))).click()
+        wait(driver).until(EC.url_to_be(BASE_URL))
+        assert driver.current_url == BASE_URL
 
-    wait(driver).until(EC.url_to_be("https://stellarburgers.education-services.ru/"))
+    def test_login_personal_account(self,driver):
+        user_data = get_user_data()
+        driver.get(BASE_URL)
+        wait(driver).until(EC.element_to_be_clickable(PERSONAL_ACCOUNT_BUTTON)).click()
+        wait(driver).until(EC.element_to_be_clickable(REGISTER_LINK)).click()
+        wait(driver).until(EC.visibility_of_element_located(NAME_INPUT)).send_keys(user_data["name"])
+        wait(driver).until(EC.visibility_of_element_located(EMAIL_INPUT)).send_keys(user_data["email"])
+        wait(driver).until(EC.visibility_of_element_located(PASSWORD_INPUT)).send_keys(user_data["password"])
+        wait(driver).until(EC.element_to_be_clickable(REGISTER_BUTTON)).click()
+        wait(driver).until(EC.url_contains("/login"))
 
-# ====================== 5. ВХОД ЧЕРЕЗ ФОРМУ РЕГИСТРАЦИИ ======================
-def test_login_from_register_form(driver, user_data):
-    driver.get("https://stellarburgers.education-services.ru/")
-    wait(driver).until(EC.element_to_be_clickable((By.CSS_SELECTOR, "#root > div > header > nav > a > p"))).click()
-    wait(driver).until(EC.element_to_be_clickable((By.XPATH, "//a[text()='Зарегистрироваться']"))).click()
-    wait(driver).until(EC.element_to_be_clickable((By.XPATH, "//a[text()='Войти']"))).click()
+        driver.get(BASE_URL)
+        wait(driver).until(EC.element_to_be_clickable(PERSONAL_ACCOUNT_BUTTON)).click()
+        wait(driver).until(EC.visibility_of_element_located(EMAIL_INPUT)).send_keys(user_data["email"])
+        wait(driver).until(EC.visibility_of_element_located(PASSWORD_INPUT)).send_keys(user_data["password"])
+        wait(driver).until(EC.element_to_be_clickable(LOGIN_BUTTON)).click()
 
-    wait(driver).until(EC.url_contains("/login"))
-    assert "/login" in driver.current_url
+        wait(driver).until(EC.url_to_be(BASE_URL))
 
-# ====================== 6. ВХОД ЧЕРЕЗ ВОССТАНОВЛЕНИЕ ПАРОЛЯ ======================
-def test_login_from_forgot_password(driver):
-    driver.get("https://stellarburgers.education-services.ru/")
-    wait(driver).until(EC.element_to_be_clickable((By.XPATH, "//button[text() = 'Войти в аккаунт']"))).click()
-    wait(driver).until(EC.element_to_be_clickable((By.XPATH, "//a[text() = 'Восстановить пароль']"))).click()
-    wait(driver).until(EC.element_to_be_clickable((By.XPATH, "//a[text() = 'Войти']"))).click()
+    def test_login_from_register_form(self,driver):
+        driver.get(BASE_URL)
 
-    wait(driver).until(EC.url_contains("/login"))
-    assert "/login" in driver.current_url
+        wait(driver).until(EC.element_to_be_clickable(PERSONAL_ACCOUNT_BUTTON)).click()
+        wait(driver).until(EC.element_to_be_clickable(REGISTER_LINK)).click()
+        wait(driver).until(EC.element_to_be_clickable(LOGIN_LINK)).click()
 
-# ====================== 7. ПЕРЕХОД В ЛИЧНЫЙ КАБИНЕТ ======================
-def test_go_to_personal_account(driver, user_data):
-    # Регистрация + вход
-    driver.get("https://stellarburgers.education-services.ru/")
-    wait(driver).until(EC.element_to_be_clickable((By.CSS_SELECTOR, "#root > div > header > nav > a > p"))).click()
-    wait(driver).until(EC.element_to_be_clickable((By.XPATH, "//a[text()='Зарегистрироваться']"))).click()
-    wait(driver).until(EC.visibility_of_element_located((By.CSS_SELECTOR, "input[name='name']"))).send_keys(user_data["name"])
-    driver.find_element(By.XPATH, "//*[@id='root']/div/main/div/form/fieldset[2]/div/div/input").send_keys(user_data["email"])
-    driver.find_element(By.CSS_SELECTOR, "input[name='Пароль']").send_keys(user_data["password"])
-    driver.find_element(By.CSS_SELECTOR, "#root > div > main > div > form > button").click()
-    wait(driver).until(EC.url_contains("/login"))
+        assert wait(driver).until(EC.url_contains("/login"))
 
-    wait(driver).until(EC.visibility_of_element_located((By.CSS_SELECTOR, "input[name='name']"))).send_keys(user_data["email"])
-    driver.find_element(By.CSS_SELECTOR, "input[name='Пароль']").send_keys(user_data["password"])
-    wait(driver).until(EC.element_to_be_clickable((By.XPATH, "//button[text()='Войти']"))).click()
-    wait(driver).until(EC.url_to_be("https://stellarburgers.education-services.ru/"))
+    def test_login_from_forgot_password(self,driver):
+        driver.get(BASE_URL)
+        wait(driver).until(EC.element_to_be_clickable(LOGIN_ACCOUNT_BUTTON)).click()
+        wait(driver).until(EC.element_to_be_clickable(FORGOT_PASSWORD_LINK)).click()
+        wait(driver).until(EC.element_to_be_clickable(LOGIN_LINK)).click()
 
-    # Переход в личный кабинет
-    wait(driver).until(EC.element_to_be_clickable((By.CSS_SELECTOR, "#root > div > header > nav > a > p"))).click()
-    wait(driver).until(EC.url_contains("/account"))
-    assert "/account" in driver.current_url
+        assert wait(driver).until(EC.url_contains("/login"))
 
-# ====================== 8. ПЕРЕХОД В КОНСТРУКТОР (кнопка) ======================
-def test_go_to_constructor_by_button(driver, user_data):
-    # Регистрация + вход
-    driver.get("https://stellarburgers.education-services.ru/")
-    wait(driver).until(EC.element_to_be_clickable((By.CSS_SELECTOR, "#root > div > header > nav > a > p"))).click()
-    wait(driver).until(EC.element_to_be_clickable((By.XPATH, "//a[text()='Зарегистрироваться']"))).click()
-    wait(driver).until(EC.visibility_of_element_located((By.CSS_SELECTOR, "input[name='name']"))).send_keys(user_data["name"])
-    driver.find_element(By.XPATH, "//*[@id='root']/div/main/div/form/fieldset[2]/div/div/input").send_keys(user_data["email"])
-    driver.find_element(By.CSS_SELECTOR, "input[name='Пароль']").send_keys(user_data["password"])
-    driver.find_element(By.CSS_SELECTOR, "#root > div > main > div > form > button").click()
-    wait(driver).until(EC.url_contains("/login"))
+class TestPersonalAccount:
 
-    wait(driver).until(EC.visibility_of_element_located((By.CSS_SELECTOR, "input[name='name']"))).send_keys(user_data["email"])
-    driver.find_element(By.CSS_SELECTOR, "input[name='Пароль']").send_keys(user_data["password"])
-    wait(driver).until(EC.element_to_be_clickable((By.XPATH, "//button[text()='Войти']"))).click()
-    wait(driver).until(EC.url_to_be("https://stellarburgers.education-services.ru/"))
+    def test_go_to_personal_account(self,driver):
+        user_data = get_user_data()
+        driver.get(BASE_URL)
 
+        wait(driver).until(EC.element_to_be_clickable(PERSONAL_ACCOUNT_BUTTON)).click()
+        wait(driver).until(EC.element_to_be_clickable(REGISTER_LINK)).click()
+        wait(driver).until(EC.visibility_of_element_located(NAME_INPUT)).send_keys(user_data["name"])
+        wait(driver).until(EC.visibility_of_element_located(EMAIL_INPUT)).send_keys(user_data["email"])
+        wait(driver).until(EC.visibility_of_element_located(PASSWORD_INPUT)).send_keys(user_data["password"])
+        wait(driver).until(EC.element_to_be_clickable(REGISTER_BUTTON)).click()
+        wait(driver).until(EC.url_contains("/login"))
 
-    wait(driver).until(EC.element_to_be_clickable((By.CSS_SELECTOR, "#root > div > header > nav > a > p"))).click()
-    wait(driver).until(EC.url_contains("/account"))
+        wait(driver).until(EC.visibility_of_element_located(EMAIL_INPUT)).send_keys(user_data["email"])
+        wait(driver).until(EC.visibility_of_element_located(PASSWORD_INPUT)).send_keys(user_data["password"])
+        wait(driver).until(EC.element_to_be_clickable(LOGIN_BUTTON)).click()
+        wait(driver).until(EC.url_to_be(BASE_URL))
 
+        wait(driver).until(EC.element_to_be_clickable(PERSONAL_ACCOUNT_BUTTON)).click()
 
-    wait(driver).until(EC.element_to_be_clickable((By.XPATH, "//p[text()='Конструктор']"))).click()
-    wait(driver).until(EC.url_to_be("https://stellarburgers.education-services.ru/"))
+        assert wait(driver).until(EC.url_contains("/account"))
 
-# ====================== 9. ПЕРЕХОД В КОНСТРУКТОР (логотип) ======================
-def test_go_to_constructor_by_logo(driver, user_data):
+    def test_go_to_constructor_by_button(self,driver):
+        user_data = get_user_data()
+        driver.get(BASE_URL)
 
-    driver.get("https://stellarburgers.education-services.ru/")
-    wait(driver).until(EC.element_to_be_clickable((By.CSS_SELECTOR, "#root > div > header > nav > a > p"))).click()
-    wait(driver).until(EC.element_to_be_clickable((By.XPATH, "//a[text()='Зарегистрироваться']"))).click()
-    wait(driver).until(EC.visibility_of_element_located((By.CSS_SELECTOR, "input[name='name']"))).send_keys(user_data["name"])
-    driver.find_element(By.XPATH, "//*[@id='root']/div/main/div/form/fieldset[2]/div/div/input").send_keys(user_data["email"])
-    driver.find_element(By.CSS_SELECTOR, "input[name='Пароль']").send_keys(user_data["password"])
-    driver.find_element(By.CSS_SELECTOR, "#root > div > main > div > form > button").click()
-    wait(driver).until(EC.url_contains("/login"))
+        wait(driver).until(EC.element_to_be_clickable(PERSONAL_ACCOUNT_BUTTON)).click()
+        wait(driver).until(EC.element_to_be_clickable(REGISTER_LINK)).click()
+        wait(driver).until(EC.visibility_of_element_located(NAME_INPUT)).send_keys(user_data["name"])
+        wait(driver).until(EC.visibility_of_element_located(EMAIL_INPUT)).send_keys(user_data["email"])
+        wait(driver).until(EC.visibility_of_element_located(PASSWORD_INPUT)).send_keys(user_data["password"])
+        wait(driver).until(EC.element_to_be_clickable(REGISTER_BUTTON)).click()
+        wait(driver).until(EC.url_contains("/login"))
 
-    wait(driver).until(EC.visibility_of_element_located((By.CSS_SELECTOR, "input[name='name']"))).send_keys(user_data["email"])
-    driver.find_element(By.CSS_SELECTOR, "input[name='Пароль']").send_keys(user_data["password"])
-    wait(driver).until(EC.element_to_be_clickable((By.XPATH, "//button[text()='Войти']"))).click()
-    wait(driver).until(EC.url_to_be("https://stellarburgers.education-services.ru/"))
-    wait(driver).until(EC.element_to_be_clickable((By.CSS_SELECTOR, "#root > div > header > nav > a > p"))).click()
-    wait(driver).until(EC.url_contains("/account"))
+        wait(driver).until(EC.visibility_of_element_located(EMAIL_INPUT)).send_keys(user_data["email"])
+        wait(driver).until(EC.visibility_of_element_located(PASSWORD_INPUT)).send_keys(user_data["password"])
+        wait(driver).until(EC.element_to_be_clickable(LOGIN_BUTTON)).click()
+        wait(driver).until(EC.url_to_be(BASE_URL))
 
-    wait(driver).until(EC.element_to_be_clickable((By.CSS_SELECTOR, "a[href='/']"))).click()
-    wait(driver).until(EC.url_to_be("https://stellarburgers.education-services.ru/"))
+        wait(driver).until(EC.element_to_be_clickable(PERSONAL_ACCOUNT_BUTTON)).click()
+        wait(driver).until(EC.url_contains("/account"))
 
-# ====================== 10. ВЫХОД ИЗ АККАУНТА ======================
-def test_logout(driver, user_data):
-    # Регистрация + вход
-    driver.get("https://stellarburgers.education-services.ru/")
-    wait(driver).until(EC.element_to_be_clickable((By.CSS_SELECTOR, "#root > div > header > nav > a > p"))).click()
-    wait(driver).until(EC.element_to_be_clickable((By.XPATH, "//a[text()='Зарегистрироваться']"))).click()
-    wait(driver).until(EC.visibility_of_element_located((By.CSS_SELECTOR, "input[name='name']"))).send_keys(user_data["name"])
-    driver.find_element(By.XPATH, "//*[@id='root']/div/main/div/form/fieldset[2]/div/div/input").send_keys(user_data["email"])
-    driver.find_element(By.CSS_SELECTOR, "input[name='Пароль']").send_keys(user_data["password"])
-    driver.find_element(By.CSS_SELECTOR, "#root > div > main > div > form > button").click()
-    wait(driver).until(EC.url_contains("/login"))
+        wait(driver).until(EC.element_to_be_clickable(CONSTRUCTOR_BUTTON)).click()
+        wait(driver).until(EC.url_to_be(BASE_URL))
 
-    wait(driver).until(EC.visibility_of_element_located((By.CSS_SELECTOR, "input[name='name']"))).send_keys(user_data["email"])
-    driver.find_element(By.CSS_SELECTOR, "input[name='Пароль']").send_keys(user_data["password"])
-    wait(driver).until(EC.element_to_be_clickable((By.XPATH, "//button[text()='Войти']"))).click()
-    wait(driver).until(EC.url_to_be("https://stellarburgers.education-services.ru/"))
-    # В личный кабинет и выход
-    wait(driver).until(EC.element_to_be_clickable((By.CSS_SELECTOR, "#root > div > header > nav > a > p"))).click()
-    wait(driver).until(EC.url_contains("/account"))
-    wait(driver).until(EC.element_to_be_clickable((By.XPATH, "//button[text()='Выход']"))).click()
-    wait(driver).until(EC.url_contains("/login"))
-    assert "/login" in driver.current_url
+    def test_go_to_constructor_by_logo(self,driver):
+        user_data = get_user_data()
+        driver.get(BASE_URL)
 
-# ====================== 11. ПРОВЕРКА ВКЛАДОК(булки,соусы,начинки) ======================
-def test_constructor_tabs(driver):
-    driver.get("https://stellarburgers.education-services.ru/")
+        wait(driver).until(EC.element_to_be_clickable(PERSONAL_ACCOUNT_BUTTON)).click()
+        wait(driver).until(EC.element_to_be_clickable(REGISTER_LINK)).click()
+        wait(driver).until(EC.visibility_of_element_located(NAME_INPUT)).send_keys(user_data["name"])
+        wait(driver).until(EC.visibility_of_element_located(EMAIL_INPUT)).send_keys(user_data["email"])
+        wait(driver).until(EC.visibility_of_element_located(PASSWORD_INPUT)).send_keys(user_data["password"])
+        wait(driver).until(EC.element_to_be_clickable(REGISTER_BUTTON)).click()
+        wait(driver).until(EC.url_contains("/login"))
 
-    bread = driver.find_element(By.XPATH, "//div[contains(@class, 'tab') and .//span[text()='Булки']]")
-    driver.execute_script("arguments[0].click();", bread)
-    assert "current" in bread.get_attribute("class")
+        wait(driver).until(EC.visibility_of_element_located(EMAIL_INPUT)).send_keys(user_data["email"])
+        wait(driver).until(EC.visibility_of_element_located(PASSWORD_INPUT)).send_keys(user_data["password"])
+        wait(driver).until(EC.url_to_be(BASE_URL))
+        wait(driver).until(EC.element_to_be_clickable(PERSONAL_ACCOUNT_BUTTON)).click()
+        wait(driver).until(EC.url_contains("/account"))
 
-    sauces = driver.find_element(By.XPATH, "//div[contains(@class, 'tab') and .//span[text()='Соусы']]")
-    driver.execute_script("arguments[0].click();", sauces)
-    assert "current" in sauces.get_attribute("class")
+        wait(driver).until(EC.element_to_be_clickable(LOGO)).click()
+        wait(driver).until(EC.url_to_be(BASE_URL))
 
-    topings = driver.find_element(By.XPATH, "//div[contains(@class, 'tab') and .//span[text()='Начинки']]")
-    driver.execute_script("arguments[0].click();", topings)
-    assert "current" in topings.get_attribute("class")
+    def test_logout(self,driver):
+        user_data = get_user_data()
+        driver.get(BASE_URL)
+
+        wait(driver).until(EC.element_to_be_clickable(PERSONAL_ACCOUNT_BUTTON)).click()
+        wait(driver).until(EC.element_to_be_clickable(REGISTER_LINK)).click()
+        wait(driver).until(EC.visibility_of_element_located(NAME_INPUT)).send_keys(user_data["name"])
+        wait(driver).until(EC.visibility_of_element_located(EMAIL_INPUT)).send_keys(user_data["email"])
+        wait(driver).until(EC.visibility_of_element_located(PASSWORD_INPUT)).send_keys(user_data["password"])
+        wait(driver).until(EC.element_to_be_clickable(REGISTER_BUTTON)).click()
+        wait(driver).until(EC.url_contains("/login"))
+
+        wait(driver).until(EC.visibility_of_element_located(EMAIL_INPUT)).send_keys(user_data["email"])
+        wait(driver).until(EC.visibility_of_element_located(PASSWORD_INPUT)).send_keys(user_data["password"])
+        wait(driver).until(EC.element_to_be_clickable(LOGIN_BUTTON)).click()
+        wait(driver).until(EC.url_to_be(BASE_URL))
+
+        wait(driver).until(EC.element_to_be_clickable(PERSONAL_ACCOUNT_BUTTON)).click()
+        wait(driver).until(EC.url_contains("/account"))
+        wait(driver).until(EC.element_to_be_clickable(LOGOUT_BUTTON)).click()
+
+        assert wait(driver).until(EC.url_contains("/login"))
+
+class TestComponents:
+    def test_constructor_tabs(self,driver):
+        driver.get(BASE_URL)
+
+        bread = driver.find_element(*BREAD)
+        driver.execute_script("arguments[0].click();", bread)
+        assert "current" in bread.get_attribute("class")
+
+        sauces = driver.find_element(*SAUCES)
+        driver.execute_script("arguments[0].click();", sauces)
+        assert "current" in sauces.get_attribute("class")
+
+        topings = driver.find_element(*TOPINGS)
+        driver.execute_script("arguments[0].click();", topings)
+        assert "current" in topings.get_attribute("class")
